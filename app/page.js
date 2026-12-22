@@ -1,7 +1,40 @@
 import LiquidScene from "../components/LiquidScene";
 import PortfolioEffects from "../components/PortfolioEffects";
+import { getPublishedProjects } from "../lib/supabase/public";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+const demoProjects = [
+  {
+    title: "Harbor",
+    summary: "A calmer way to make complex things.",
+    category: "Platform / Product",
+    year: 2025,
+    slug: "harbor",
+    external_url: null,
+  },
+  {
+    title: "Prism",
+    summary: "Branding a new kind of energy.",
+    category: "Identity / Creative",
+    year: 2024,
+    slug: "prism",
+    external_url: null,
+  },
+  {
+    title: "Monument",
+    summary: "Finding the pulse in public space.",
+    category: "Experience / Digital",
+    year: 2024,
+    slug: "monument",
+    external_url: null,
+  },
+];
+
+export default async function Home() {
+  const publishedProjects = await getPublishedProjects();
+  const projects = publishedProjects.length > 0 ? publishedProjects : demoProjects;
+
   return (
     <>
       <PortfolioEffects />
@@ -61,22 +94,32 @@ export default function Home() {
           <p className="section-caption">A few places where<br />curiosity met a deadline.</p>
         </div>
         <div className="project-list">
-          <a className="project-card project-card-featured magnetic-card" href="https://www.google.com/search?q=harbor+design+studio" target="_blank" rel="noreferrer">
-            <div className="project-visual visual-harbor"><div className="visual-glow"></div><div className="visual-lines"></div><div className="visual-cursor"></div><span className="visual-tag">Product / 01</span><span className="visual-year">2025</span></div>
-            <div className="project-info"><div><p className="project-kicker">Harbor / platform for good ideas</p><h3>A calmer way to make<br /><em>complex things.</em></h3></div><span className="project-arrow">↗</span></div>
-          </a>
+          {projects[0] && (
+            <a className="project-card project-card-featured magnetic-card" href={projects[0].external_url || "#work"} target={projects[0].external_url ? "_blank" : undefined} rel={projects[0].external_url ? "noreferrer" : undefined}>
+              <div className="project-visual visual-harbor"><div className="visual-glow"></div><div className="visual-lines"></div><div className="visual-cursor"></div><span className="visual-tag">{projects[0].category || "Project"} / 01</span><span className="visual-year">{projects[0].year || "2025"}</span></div>
+              <div className="project-info"><div><p className="project-kicker">{projects[0].title}</p><h3>{projects[0].summary}</h3></div><span className="project-arrow">↗</span></div>
+            </a>
+          )}
           <div className="project-row">
-            <a className="project-card magnetic-card" href="https://www.google.com/search?q=prism+creative+technology" target="_blank" rel="noreferrer">
-              <div className="project-visual visual-prism"><div className="prism-orb"></div><div className="prism-grid"></div><span className="visual-tag">Identity / 02</span><span className="visual-year">2024</span></div>
-              <div className="project-info"><div><p className="project-kicker">Prism / the future is softer</p><h3>Branding a new<br /><em>kind of energy.</em></h3></div><span className="project-arrow">↗</span></div>
-            </a>
-            <a className="project-card magnetic-card" href="https://www.google.com/search?q=monument+digital+experience" target="_blank" rel="noreferrer">
-              <div className="project-visual visual-monument"><div className="monument-frame"></div><div className="monument-sun"></div><span className="visual-tag">Experience / 03</span><span className="visual-year">2024</span></div>
-              <div className="project-info"><div><p className="project-kicker">Monument / city as interface</p><h3>Finding the pulse<br /><em>in public space.</em></h3></div><span className="project-arrow">↗</span></div>
-            </a>
+            {projects.slice(1, 3).map((project, index) => (
+              <a
+                className="project-card magnetic-card"
+                href={project.external_url || "#work"}
+                target={project.external_url ? "_blank" : undefined}
+                rel={project.external_url ? "noreferrer" : undefined}
+                key={project.slug || project.title}
+              >
+                <div className={`project-visual ${index === 0 ? "visual-prism" : "visual-monument"}`}>
+                  {index === 0 ? <><div className="prism-orb"></div><div className="prism-grid"></div></> : <><div className="monument-frame"></div><div className="monument-sun"></div></>}
+                  <span className="visual-tag">{project.category || "Project"} / {index + 2}</span>
+                  <span className="visual-year">{project.year || "2024"}</span>
+                </div>
+                <div className="project-info"><div><p className="project-kicker">{project.title}</p><h3>{project.summary}</h3></div><span className="project-arrow">↗</span></div>
+              </a>
+            ))}
           </div>
         </div>
-        <div className="work-footer"><span>03 / 03 featured projects</span><a className="text-link" href="mailto:hello@fahad.studio">Have a project in mind? <span>↗</span></a></div>
+        <div className="work-footer"><span>{String(projects.length).padStart(2, "0")} / {String(projects.length).padStart(2, "0")} featured projects</span><a className="text-link" href="mailto:hello@fahad.studio">Have a project in mind? <span>↗</span></a></div>
       </section>
 
       <section className="about section-shell reveal-on-scroll" id="about">

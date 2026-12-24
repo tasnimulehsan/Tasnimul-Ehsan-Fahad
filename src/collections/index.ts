@@ -1,6 +1,11 @@
 import type { CollectionConfig, Field } from 'payload'
+import { turnstileBeforeOperation } from '../security/turnstile'
 
 const authed = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
+const isAdmin = ({ req }: { req: { user?: { role?: string | null } | null } }) =>
+  req.user?.role === 'admin'
+// Public operations must not be wrapped by payload-totp's access wrapper.
+const publicReadTotp = { custom: { totp: { disableAccessWrapper: { read: true } } } }
 const publicRead = { read: () => true, create: authed, update: authed, delete: authed }
 const publishedRead = {
   read: ({ req }: { req: { user?: unknown } }) =>
@@ -36,9 +41,30 @@ const tagsField: Field = {
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  auth: true,
+  auth: {
+    // Brute-force protection: lock after 5 failed logins for 15 minutes.
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
+    // 2-hour sessions; httpOnly cookie, HTTPS-only in production.
+    tokenExpiration: 2 * 60 * 60,
+    cookies: {
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'Lax',
+    },
+  },
   admin: { useAsTitle: 'email', group: 'Admin' },
-  access: { read: authed, create: authed, update: authed, delete: authed },
+  access: {
+    read: authed,
+    // No public registration: only an existing admin can create users.
+    create: isAdmin,
+    update: authed,
+    delete: isAdmin,
+    unlock: isAdmin,
+  },
+  hooks: {
+    // Cloudflare Turnstile captcha on login + forgot-password (env-gated).
+    beforeOperation: [turnstileBeforeOperation as never],
+  },
   fields: [
     { name: 'name', type: 'text' },
     {
@@ -55,6 +81,7 @@ export const Users: CollectionConfig = {
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  ...publicReadTotp,
   admin: { group: 'Content' },
   access: publicRead,
   upload: {
@@ -70,6 +97,7 @@ export const Media: CollectionConfig = {
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
+  ...publicReadTotp,
   admin: { useAsTitle: 'title', group: 'Content', defaultColumns: ['title', '_status', 'featured', 'updatedAt'] },
   access: publishedRead,
   versions: { drafts: true },
@@ -100,6 +128,7 @@ export const Projects: CollectionConfig = {
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
+  ...publicReadTotp,
   admin: { useAsTitle: 'title', group: 'Content', defaultColumns: ['title', 'locale', '_status', 'publishedAt'] },
   access: publishedRead,
   versions: { drafts: true },
@@ -128,6 +157,7 @@ export const Posts: CollectionConfig = {
 
 export const Experiments: CollectionConfig = {
   slug: 'experiments',
+  ...publicReadTotp,
   admin: { useAsTitle: 'title', group: 'Content' },
   access: publicRead,
   fields: [
@@ -152,6 +182,7 @@ export const Experiments: CollectionConfig = {
 
 export const Services: CollectionConfig = {
   slug: 'services',
+  ...publicReadTotp,
   admin: { useAsTitle: 'title', group: 'Content' },
   access: publicRead,
   fields: [
@@ -167,6 +198,7 @@ export const Services: CollectionConfig = {
 
 export const Testimonials: CollectionConfig = {
   slug: 'testimonials',
+  ...publicReadTotp,
   admin: { useAsTitle: 'name', group: 'Content' },
   access: publicRead,
   fields: [
@@ -180,6 +212,7 @@ export const Testimonials: CollectionConfig = {
 
 export const Skills: CollectionConfig = {
   slug: 'skills',
+  ...publicReadTotp,
   admin: { useAsTitle: 'name', group: 'Profile' },
   access: publicRead,
   fields: [
@@ -192,6 +225,7 @@ export const Skills: CollectionConfig = {
 
 export const TimelineItems: CollectionConfig = {
   slug: 'timeline-items',
+  ...publicReadTotp,
   admin: { useAsTitle: 'title', group: 'Profile' },
   access: publicRead,
   fields: [
@@ -204,6 +238,7 @@ export const TimelineItems: CollectionConfig = {
 
 export const ContactSubmissions: CollectionConfig = {
   slug: 'contact-submissions',
+  custom: { totp: { disableAccessWrapper: { create: true } } },
   admin: { useAsTitle: 'subject', group: 'Inbox', defaultColumns: ['name', 'email', 'subject', 'status', 'createdAt'] },
   access: { read: authed, create: () => true, update: authed, delete: authed },
   fields: [

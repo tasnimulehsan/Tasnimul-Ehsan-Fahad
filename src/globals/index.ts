@@ -5,6 +5,7 @@ const access = { read: () => true, update: authed }
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access,
   fields: [
     { name: 'siteName', type: 'text', required: true, defaultValue: 'Tasnimul Ehsan Fahad' },
@@ -35,6 +36,7 @@ export const SiteSettings: GlobalConfig = {
 
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access,
   fields: [
     {
@@ -50,6 +52,7 @@ export const Navigation: GlobalConfig = {
 
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access,
   fields: [
     { name: 'heroEyebrow', type: 'text', defaultValue: 'Tasnimul Ehsan Fahad · Bangladesh' },

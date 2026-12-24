@@ -1,0 +1,94 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (el: HTMLElement, opts: Record<string, unknown>) => string
+      reset: (id?: string) => void
+    }
+    __turnstileToken?: string
+    __turnstileFetchPatched?: boolean
+  }
+}
+
+/**
+ * Renders the Cloudflare Turnstile widget on the Payload login /
+ * forgot-password views and injects the token into the auth request body.
+ * Renders nothing when no site key is configured.
+ */
+export default function TurnstileLogin() {
+  const ref = useRef<HTMLDivElement>(null)
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+
+  useEffect(() => {
+    if (!siteKey) return
+
+    // Inject turnstileToken into login / forgot-password API calls.
+    if (!window.__turnstileFetchPatched) {
+      window.__turnstileFetchPatched = true
+      const originalFetch = window.fetch.bind(window)
+      window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+        try {
+          const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+          if (
+            /\/api\/users\/(login|forgot-password)(\?|$)/.test(url) &&
+            init?.body &&
+            typeof init.body === 'string'
+          ) {
+            const parsed = JSON.parse(init.body) as Record<string, unknown>
+            parsed.turnstileToken = window.__turnstileToken || ''
+            init = { ...init, body: JSON.stringify(parsed) }
+          }
+        } catch {
+          // never block the auth request on captcha plumbing errors client-side;
+          // the server fails closed when keys are configured.
+        }
+        const res = await originalFetch(input, init)
+        // Turnstile tokens are single-use: reset after every auth attempt.
+        try {
+          window.__turnstileToken = ''
+          window.turnstile?.reset()
+        } catch {}
+        return res
+      }
+    }
+
+    const render = () => {
+      if (ref.current && window.turnstile && !ref.current.hasChildNodes()) {
+        window.turnstile.render(ref.current, {
+          sitekey: siteKey,
+          theme: 'auto',
+          callback: (token: string) => {
+            window.__turnstileToken = token
+          },
+          'expired-callback': () => {
+            window.__turnstileToken = ''
+          },
+          'error-callback': () => {
+            window.__turnstileToken = ''
+          },
+        })
+      }
+    }
+
+    if (window.turnstile) {
+      render()
+    } else {
+      const script = document.createElement('script')
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.defer = true
+      script.onload = render
+      document.head.appendChild(script)
+    }
+  }, [siteKey])
+
+  if (!siteKey) return null
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', margin: '1rem 0' }}>
+      <div ref={ref} />
+    </div>
+  )
+}

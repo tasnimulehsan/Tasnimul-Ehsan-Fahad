@@ -5,6 +5,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import sharp from 'sharp'
+import { payloadTotp } from 'payload-totp'
 
 import {
   Users,
@@ -34,7 +35,22 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: '· tefahad.com admin' },
+    components: {
+      // Cloudflare Turnstile captcha on login / forgot-password (env-gated).
+      beforeLogin: ['/components/admin/TurnstileLogin'],
+    },
   },
+  plugins: [
+    // TOTP 2FA. forceSetup stays off so the owner enrolls voluntarily from
+    // Account settings and can never be locked out before enrollment.
+    // Must remain the last plugin (it wraps collection/global access).
+    payloadTotp({
+      collection: 'users',
+      forceSetup: false,
+      forceWhiteBackgroundOnQrCode: true,
+      totp: { issuer: 'tefahad.com' },
+    }),
+  ],
   collections: [
     Users,
     Media,

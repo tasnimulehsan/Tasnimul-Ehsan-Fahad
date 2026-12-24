@@ -1,104 +1,68 @@
-# TEFAHAD Portfolio
+# tefahad.com — Portfolio Platform
 
-Personal portfolio for Tasnimul Ehsan Fahad — a single-page site focused on AI, technology, web experiments, and open source.
+Next.js 16 (App Router, TypeScript) + Payload CMS 3 in one app. The public site and the
+WordPress-like admin (`/admin`) ship together; content is edited in the admin, never in code.
 
-## Stack
-
-- Next.js App Router
-- React
-- Tailwind CSS
-- Framer Motion
-- Vercel deployment
-
-## Features
-
-- Responsive single-page portfolio
-- Animated hero and project sections
-- Accessible mobile navigation with keyboard focus states
-- Canonical metadata, Open Graph, Twitter metadata, robots, and sitemap
-- Person and WebSite structured data
-- Dynamically generated Open Graph image
-- Reduced-motion support
-
-## Local development
-
-Requirements: Node.js 20.9+ and npm.
+## Run locally
 
 ```bash
-npm ci
-npm run dev
+npm install
+cp .env.example .env.local   # set PAYLOAD_SECRET to a long random string
+npm run seed                 # demo content (skips if projects already exist)
+npm run dev                  # http://localhost:3000  ·  admin at /admin
 ```
 
-Open `http://localhost:3000`.
+First visit to `/admin` asks you to **create the first admin user** (email + password).
+That account is yours — there is no default password. After that, log in normally;
+add more users under Admin → Users.
 
-## Production test
+## Database switch
 
-The repository treats a successful production build as its automated application test:
+- `DATABASE_URI` unset → local **SQLite** file `./tefahad.db` (zero setup, great for dev).
+- `DATABASE_URI=postgresql://…` → **Postgres** via `@payloadcms/db-postgres`
+  (production target: Neon free tier). The switch is in `src/payload.config.ts`.
+- For production, run Payload migrations against Neon before first deploy
+  (`npx payload migrate:create` then `npx payload migrate`), then `npm run seed`
+  once against production if you want the demo content there.
+
+## Environment variables
+
+See `.env.example`. Summary:
+
+| Variable | Purpose |
+| --- | --- |
+| `PAYLOAD_SECRET` | Signs admin auth tokens. Long random string, keep secret. |
+| `DATABASE_URI` | Neon Postgres connection string (production). Unset = SQLite. |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL for SEO/sitemap, e.g. `https://tefahad.com`. |
+| `R2_*` | Cloudflare R2 media storage (production). Local dev stores uploads on disk. Not wired yet — add `@payloadcms/storage-s3` with the R2 endpoint when deploying. |
+| `RESEND_API_KEY`, `CONTACT_NOTIFY_EMAIL` | Email notification for contact submissions. Not wired yet — submissions already save to Admin → Contact Submissions. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile anti-spam for the contact form. Not wired yet. |
+
+## What's inside
+
+- Collections: Users, Media, Projects, Posts (EN/BN), Experiments, Services,
+  Testimonials, Skills, Timeline Items, Contact Submissions (inbox).
+- Globals: Site Settings, Navigation, Homepage (hero + section toggles).
+- Drafts/versions on Projects and Posts; SEO title/description fields; Lexical rich text.
+- Pages: `/`, `/work`, `/work/[slug]`, `/blog`, `/blog/[slug]`, `/about`,
+  `/services`, `/contact`, plus `sitemap.xml` and `robots.txt`.
+- Dark animated multicolor-gradient design, system theme default with toggle.
+
+## Verify
 
 ```bash
-npm ci
-npm run test
-```
-
-`npm run test` runs `next build`, so the same build path used for deployment is validated in CI.
-
-## Production build
-
-```bash
-npm ci
+npm run typecheck
 npm run build
-npm start
+npm run start   # then open /, /admin, /blog
 ```
 
-## Deployment
+## Deploy to Vercel (next steps, owner approval required)
 
-The site is deployed from the `main` branch to Vercel. The public portfolio can still render without a database, but the private admin dashboard requires the Supabase setup below.
-
-## Portfolio admin setup
-
-The private `/admin` area manages projects and articles. It uses Supabase Auth and PostgreSQL through Supabase's REST endpoints; no service-role key or additional runtime dependency is used. Cover images are added by URL for now.
-
-1. Create a Supabase project and run `supabase/migrations/20261222000000_portfolio_content.sql` in its SQL Editor.
-2. In Supabase Authentication, create your owner user and disable public sign-ups.
-3. Copy that user's UUID from the Auth users page. In the SQL Editor, run `insert into public.portfolio_admins (user_id) values ('YOUR-AUTH-USER-UUID');`.
-4. Create `.env.local` with `SUPABASE_URL` and `SUPABASE_ANON_KEY` from the Supabase project settings. Use the anon/publishable key; never put the service-role key in the app.
-5. Restart the dev server and open `/admin/login`. Only user IDs explicitly inserted into `portfolio_admins` can use the dashboard or edit content.
-6. Add the same two environment variables to the Vercel project to enable the deployed dashboard.
-
-The admin supports draft/published projects and Markdown articles. Supabase row-level security keeps drafts private and restricts writes to the allowlisted admin. Keep `.env.local` out of version control.
-
-## Project structure
-
-```text
-app/
-  layout.js          # Metadata and JSON-LD
-  page.js            # Page composition
-  globals.css        # Global styles and accessibility preferences
-  robots.js          # Robots metadata
-  sitemap.js         # Sitemap metadata
-  opengraph-image.js # Dynamic social preview
-  icon.svg           # Site icon
-  admin/             # Private owner dashboard and content editors
-components/
-  Navbar.jsx
-  Hero.jsx
-  About.jsx
-  Projects.jsx
-  Obsession.jsx
-  Contact.jsx
-  Footer.jsx
-data/
-  projects.js
-lib/
-  supabase/          # Server-side Supabase REST and session helpers
-supabase/
-  migrations/        # Portfolio content schema and RLS policies
-```
-
-## Dependency maintenance
-
-Dependencies are kept on supported release lines and monitored with Dependabot. Security updates should be reviewed and tested through the pull-request build before merging.
-
-## License
-
-The portfolio content and design are personal work. Contact the owner before reusing personal branding, copy, or assets.
+1. Create a free **Neon** project; copy its Postgres connection string.
+2. Push this app to the GitHub repo (`tasnimulehsan/Tasnimul-Ehsan-Fahad`) on a branch.
+3. Import the repo in **Vercel**; set env vars: `PAYLOAD_SECRET`, `DATABASE_URI`
+   (Neon), `NEXT_PUBLIC_SITE_URL=https://tefahad.com`.
+4. Run migrations + seed against Neon, create the admin user at `/admin`.
+5. Wire R2 media storage, Resend email and Turnstile (env vars above).
+6. Preview on the Vercel URL first. Only point `tefahad.com` (Cloudflare DNS)
+   at the new deployment after owner approval — the live site stays untouched until then.

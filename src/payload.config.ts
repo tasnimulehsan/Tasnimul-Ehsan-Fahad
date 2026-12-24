@@ -1,0 +1,58 @@
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { buildConfig } from 'payload'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import sharp from 'sharp'
+
+import {
+  Users,
+  Media,
+  Projects,
+  Posts,
+  Experiments,
+  Services,
+  Testimonials,
+  Skills,
+  TimelineItems,
+  ContactSubmissions,
+} from './collections'
+import { SiteSettings, Navigation, Homepage } from './globals'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+const databaseUri = process.env.DATABASE_URI || ''
+const usePostgres = databaseUri.startsWith('postgres')
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: { baseDir: path.resolve(dirname) },
+    meta: { titleSuffix: '· tefahad.com admin' },
+  },
+  collections: [
+    Users,
+    Media,
+    Projects,
+    Posts,
+    Experiments,
+    Services,
+    Testimonials,
+    Skills,
+    TimelineItems,
+    ContactSubmissions,
+  ],
+  globals: [SiteSettings, Navigation, Homepage],
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me',
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  // Production: Neon Postgres via DATABASE_URI. Local without credentials: SQLite file.
+  db: usePostgres
+    ? postgresAdapter({ pool: { connectionString: databaseUri } })
+    : sqliteAdapter({ client: { url: process.env.SQLITE_URL || 'file:./tefahad.db' } }),
+  sharp,
+  cors: [process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'],
+  csrf: [process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'],
+})

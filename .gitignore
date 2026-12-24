@@ -1,7 +1,9 @@
-node_modules/
-.next/
-out/
-.env*
-!.env.example
-.DS_Store
-npm-debug.log*
+node_modules
+.next
+.env*.local
+.env
+*.db
+*.db-journal
+media
+next-env.d.ts
+*.tsbuildinfo

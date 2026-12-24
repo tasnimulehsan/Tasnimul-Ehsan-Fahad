@@ -23,7 +23,9 @@ import { SiteSettings, Navigation, Homepage } from './globals'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-const databaseUri = process.env.DATABASE_URI || ''
+// Vercel Marketplace Neon injects DATABASE_URL / POSTGRES_URL; DATABASE_URI wins if set.
+const databaseUri =
+  process.env.DATABASE_URI || process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
 const usePostgres = databaseUri.startsWith('postgres')
 
 export default buildConfig({

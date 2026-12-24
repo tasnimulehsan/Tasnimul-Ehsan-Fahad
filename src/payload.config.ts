@@ -61,6 +61,16 @@ export default buildConfig({
       })
     : sqliteAdapter({ client: { url: process.env.SQLITE_URL || 'file:./tefahad.db' } }),
   sharp,
-  cors: [process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'],
-  csrf: [process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'],
+  cors: [
+    process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+    'https://tefahad.com',
+    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+    ...(process.env.VERCEL_BRANCH_URL ? [`https://${process.env.VERCEL_BRANCH_URL}`] : []),
+  ],
+  csrf: [
+    process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+    'https://tefahad.com',
+    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+    ...(process.env.VERCEL_BRANCH_URL ? [`https://${process.env.VERCEL_BRANCH_URL}`] : []),
+  ],
 })

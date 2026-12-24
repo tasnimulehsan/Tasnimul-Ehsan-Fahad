@@ -1,0 +1,121 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import React from 'react'
+
+import { payloadClient, siteUrl } from '@/lib/payload'
+import { ThemeToggle } from '@/components/ui'
+import './globals.css'
+
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  let title = 'Tasnimul Ehsan Fahad | AI, Technology & Digital Experiments'
+  let description = 'AI, technology, web, and digital experiments by Tasnimul Ehsan Fahad.'
+  try {
+    const payload = await payloadClient()
+    const settings: any = await payload.findGlobal({ slug: 'site-settings' })
+    title = settings?.seo?.title || title
+    description = settings?.seo?.description || description
+  } catch {}
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: title, template: '%s · Tasnimul Ehsan Fahad' },
+    description,
+    openGraph: { title, description, url: siteUrl, siteName: 'tefahad.com', type: 'website' },
+    twitter: { card: 'summary_large_image', title, description },
+  }
+}
+
+const themeScript = `try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`
+
+export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
+  let navItems: any[] = [
+    { label: 'Work', href: '/work' },
+    { label: 'Blog', href: '/blog' },
+    { label: 'Services', href: '/services' },
+    { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' },
+  ]
+  let socials: any[] = []
+  let email = 'hello@tefahad.com'
+  try {
+    const payload = await payloadClient()
+    const nav: any = await payload.findGlobal({ slug: 'navigation' })
+    if (nav?.items?.length) navItems = nav.items
+    const settings: any = await payload.findGlobal({ slug: 'site-settings' })
+    socials = settings?.socials || []
+    email = settings?.email || email
+  } catch {}
+
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
+        <div className="aurora" aria-hidden />
+        <div className="grain" aria-hidden />
+        <header className="sticky top-0 z-50 backdrop-blur-xl" style={{ borderBottom: '1px solid var(--border)' }}>
+          <div className="mx-auto max-w-6xl px-5 py-4 flex items-center justify-between gap-4">
+            <Link href="/" className="font-black text-lg tracking-tight">
+              tefahad<span className="gradient-text">.com</span>
+            </Link>
+            <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
+              {navItems.map((item: any) => (
+                <Link key={item.href} href={item.href} className="hover:text-pink-400 transition-colors">
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <Link href="/contact" className="btn-primary !py-2 !px-4 text-sm hidden sm:inline-flex">
+                Say hello
+              </Link>
+            </div>
+          </div>
+          <nav className="md:hidden flex gap-5 px-5 pb-3 text-sm font-semibold overflow-x-auto">
+            {navItems.map((item: any) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </header>
+
+        <main className="mx-auto max-w-6xl px-5">{children}</main>
+
+        <footer className="mt-24" style={{ borderTop: '1px solid var(--border)' }}>
+          <div className="mx-auto max-w-6xl px-5 py-12 grid gap-8 sm:grid-cols-3">
+            <div>
+              <p className="font-black text-lg">
+                Tasnimul Ehsan <span className="gradient-text">Fahad</span>
+              </p>
+              <p className="muted text-sm mt-2">AI × Web × Open Source. Curious by default, from Bangladesh to the world.</p>
+            </div>
+            <div className="text-sm space-y-2">
+              <p className="font-bold">Explore</p>
+              {navItems.map((item: any) => (
+                <Link key={item.href} href={item.href} className="block muted hover:text-pink-400">
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            <div className="text-sm space-y-2">
+              <p className="font-bold">Connect</p>
+              {socials.map((s: any) => (
+                <a key={s.platform} href={s.url} target="_blank" rel="noreferrer" className="block muted hover:text-pink-400">
+                  {s.platform} ↗
+                </a>
+              ))}
+              <a href={`mailto:${email}`} className="block muted hover:text-pink-400">
+                {email}
+              </a>
+            </div>
+          </div>
+          <p className="text-center text-xs muted pb-8">© {new Date().getFullYear()} Tasnimul Ehsan Fahad · Built with Next.js + Payload CMS</p>
+        </footer>
+      </body>
+    </html>
+  )
+}

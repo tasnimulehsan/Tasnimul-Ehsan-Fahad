@@ -34,10 +34,15 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: '· tefahad.com admin' },
+    meta: { titleSuffix: '· TEFAHAD Admin', icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }] },
     components: {
       // Cloudflare Turnstile captcha on login / forgot-password (env-gated).
       beforeLogin: ['/components/admin/TurnstileLogin'],
+      afterLogin: ['/components/admin/LoginFooter'],
+      graphics: {
+        Logo: '/components/admin/BrandLogo',
+        Icon: '/components/admin/BrandIcon',
+      },
       // Clearly visible Log out button: top-right actions + end of nav links
       // (the built-in logout icon is easy to miss, especially on mobile).
       actions: ['/components/admin/LogoutLink'],

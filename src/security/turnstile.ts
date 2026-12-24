@@ -33,12 +33,17 @@ export async function verifyTurnstileToken(token: unknown, remoteIp?: string | n
   }
 }
 
-/** Payload beforeOperation hook: captcha-check login + forgot-password. */
+/** Payload beforeOperation hook: captcha-check login; forgot/reset disabled. */
 export const turnstileBeforeOperation = async (args: {
   args: Record<string, unknown>
   operation: string
 }) => {
-  if (args.operation === 'login' || args.operation === 'forgotPassword') {
+  // Forgot-password is disabled entirely (owner request): no reset emails,
+  // no reset tokens. Password recovery is via admin/DB intervention only.
+  if (args.operation === 'forgotPassword' || args.operation === 'resetPassword') {
+    throw new APIError('Password reset is disabled.', 404)
+  }
+  if (args.operation === 'login') {
     const data = (args.args?.data ?? {}) as Record<string, unknown>
     const req = args.args?.req as { headers?: Headers } | undefined
     const ip =

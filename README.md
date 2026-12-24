@@ -70,7 +70,14 @@ npm run start   # then open /, /admin, /blog
 ## Admin security
 
 - **Login lockout:** 5 failed attempts locks the account for 15 minutes (also applies to wrong TOTP codes).
-- **Captcha:** Cloudflare Turnstile on admin login + forgot-password, enforced when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set in Vercel. Widget `tefahad-admin-login` lives in the owner's Cloudflare account (Turnstile section); rotate the secret there and update Vercel env if ever exposed.
+- **Captcha:** Cloudflare Turnstile on admin login (shown under the Password field), enforced when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set in Vercel. Widget `tefahad-admin-login` lives in the owner's Cloudflare account (Turnstile section); rotate the secret there and update Vercel env if ever exposed.
 - **2FA (TOTP):** enroll per user at Admin → Account → "Authenticator app" → Setup, scan QR with an authenticator app, confirm the 6-digit code. Save the manual-entry secret in a password manager as recovery. After enrollment every login requires a code. Lost authenticator + secret: clear `totp_secret` for the user in the Neon database (or ask Muse), then re-enroll.
 - **Registration:** closed — only an existing admin can create users.
 - Sessions: 2 hours, httpOnly, Secure + SameSite=Lax cookies in production.
+
+- **Forgot password: disabled.** The login page has no "Forgot password?" link and the
+  forgot-password / reset-password API operations return 404. If the admin password is
+  lost, recovery is only via direct database/admin intervention (e.g. reset the user's
+  password hash in Neon, or ask Muse) — keep the password in a password manager.
+- **Branding:** admin login shows the TEFAHAD wordmark (no Payload logo) with a
+  protected-area footer notice.

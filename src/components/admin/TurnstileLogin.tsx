@@ -23,7 +23,20 @@ export default function TurnstileLogin() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
   useEffect(() => {
-    if (!siteKey) return
+    // Login page layout: captcha under the Password field, no forgot-password link.
+    const place = () => {
+      const wrap = document.getElementById('tefahad-turnstile')
+      const inputWrap = document.querySelector('.login__form__inputWrap')
+      if (wrap && inputWrap && wrap.parentElement !== inputWrap) inputWrap.appendChild(wrap)
+      document.querySelectorAll('a[href*="/forgot"]').forEach((a) => {
+        ;(a as HTMLElement).style.display = 'none'
+      })
+    }
+    place()
+    const observer = new MutationObserver(place)
+    observer.observe(document.body, { childList: true, subtree: true })
+    const stop = setTimeout(() => observer.disconnect(), 10000)
+    if (!siteKey) return () => { observer.disconnect(); clearTimeout(stop) }
 
     // Inject turnstileToken into login / forgot-password API calls.
     if (!window.__turnstileFetchPatched) {
@@ -83,12 +96,18 @@ export default function TurnstileLogin() {
       script.onload = render
       document.head.appendChild(script)
     }
+    return () => { observer.disconnect(); clearTimeout(stop) }
   }, [siteKey])
 
-  if (!siteKey) return null
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', margin: '1rem 0' }}>
-      <div ref={ref} />
-    </div>
+    <>
+      {/* Forgot-password is disabled: never show the link (no flash). */}
+      <style>{'a[href*="/forgot"]{display:none !important}'}</style>
+      {siteKey ? (
+        <div id="tefahad-turnstile" style={{ display: 'flex', justifyContent: 'center', margin: '1rem 0 0.25rem' }}>
+          <div ref={ref} />
+        </div>
+      ) : null}
+    </>
   )
 }

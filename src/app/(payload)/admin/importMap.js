@@ -22,7 +22,10 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { default as default_d0588eb7948ddcaab14f9f6ea2cd1dd7 } from '../../../components/admin/BrandIcon'
+import { default as default_9bb8ea9971948830b3de812baaa56aec } from '../../../components/admin/BrandLogo'
 import { default as default_c2555c955cd7e22fa7a0ff319d56edb9 } from '../../../components/admin/LogoutLink'
+import { default as default_04d0423eee645e723f0c1c985932803b } from '../../../components/admin/LoginFooter'
 import { default as default_c1922c94e52a38728990bf57048d4d22 } from '../../../components/admin/TurnstileLogin'
 import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { TOTPSetup as TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
@@ -55,7 +58,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/BrandIcon#default": default_d0588eb7948ddcaab14f9f6ea2cd1dd7,
+  "/components/admin/BrandLogo#default": default_9bb8ea9971948830b3de812baaa56aec,
   "/components/admin/LogoutLink#default": default_c2555c955cd7e22fa7a0ff319d56edb9,
+  "/components/admin/LoginFooter#default": default_04d0423eee645e723f0c1c985932803b,
   "/components/admin/TurnstileLogin#default": default_c1922c94e52a38728990bf57048d4d22,
   "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,
   "payload-totp/rsc#TOTPSetup": TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512,

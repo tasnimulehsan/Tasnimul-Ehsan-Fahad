@@ -38,6 +38,10 @@ export default buildConfig({
     components: {
       // Cloudflare Turnstile captcha on login / forgot-password (env-gated).
       beforeLogin: ['/components/admin/TurnstileLogin'],
+      // Clearly visible Log out button: top-right actions + end of nav links
+      // (the built-in logout icon is easy to miss, especially on mobile).
+      actions: ['/components/admin/LogoutLink'],
+      afterNavLinks: ['/components/admin/LogoutLink'],
     },
   },
   plugins: [

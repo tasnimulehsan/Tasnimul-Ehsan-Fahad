@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 import { turnstileBeforeOperation } from '../security/turnstile'
+import { sendContactNotification } from '../lib/email'
 
 const authed = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
 const isAdmin = ({ req }: { req: { user?: { role?: string | null } | null } }) =>
@@ -241,6 +242,14 @@ export const ContactSubmissions: CollectionConfig = {
   custom: { totp: { disableAccessWrapper: { create: true } } },
   admin: { useAsTitle: 'subject', group: 'Inbox', defaultColumns: ['name', 'email', 'subject', 'status', 'createdAt'] },
   access: { read: authed, create: () => true, update: authed, delete: authed },
+  hooks: {
+    afterChange: [
+      async ({ doc, operation }) => {
+        if (operation === 'create') await sendContactNotification(doc)
+        return doc
+      },
+    ],
+  },
   fields: [
     { name: 'name', type: 'text', required: true },
     { name: 'email', type: 'email', required: true },

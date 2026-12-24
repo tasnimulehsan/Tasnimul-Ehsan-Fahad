@@ -35,7 +35,7 @@ See `.env.example`. Summary:
 | `DATABASE_URI` | Neon Postgres connection string (production). Unset = SQLite. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for SEO/sitemap, e.g. `https://tefahad.com`. |
 | `R2_*` | Cloudflare R2 media storage (production). Local dev stores uploads on disk. Not wired yet — add `@payloadcms/storage-s3` with the R2 endpoint when deploying. |
-| `RESEND_API_KEY`, `CONTACT_NOTIFY_EMAIL` | Email notification for contact submissions. Not wired yet — submissions already save to Admin → Contact Submissions. |
+| `RESEND_API_KEY`, `CONTACT_NOTIFY_EMAIL` | Wired: new contact submissions email CONTACT_NOTIFY_EMAIL (default tasnimul.ef@gmail.com) from hello@tefahad.com via Resend, reply-to the sender, fail-soft. Set RESEND_API_KEY (sending-only, domain-restricted) in Vercel. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile anti-spam for the contact form. Not wired yet. |
 
 ## What's inside

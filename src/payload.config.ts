@@ -19,6 +19,7 @@ import {
   ContactSubmissions,
 } from './collections'
 import { SiteSettings, Navigation, Homepage } from './globals'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -52,7 +53,12 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   // Production: Neon Postgres via DATABASE_URI. Local without credentials: SQLite file.
   db: usePostgres
-    ? postgresAdapter({ pool: { connectionString: databaseUri } })
+    ? postgresAdapter({
+        pool: { connectionString: databaseUri },
+        // Run committed migrations automatically on init in production/preview
+        // (Vercel + Neon). Only creates Payload's own tables; never drops others.
+        prodMigrations: migrations,
+      })
     : sqliteAdapter({ client: { url: process.env.SQLITE_URL || 'file:./tefahad.db' } }),
   sharp,
   cors: [process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'],

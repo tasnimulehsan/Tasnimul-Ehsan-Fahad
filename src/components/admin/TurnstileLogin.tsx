@@ -39,31 +39,54 @@ export default function TurnstileLogin() {
     if (!siteKey) return () => { observer.disconnect(); clearTimeout(stop) }
 
     // Inject turnstileToken into login / forgot-password API calls.
+    // Payload's admin Form submits multipart FormData with the fields as a
+    // JSON string in `_payload` — NOT a JSON string body — so both shapes
+    // must be handled or the token never reaches the server.
     if (!window.__turnstileFetchPatched) {
       window.__turnstileFetchPatched = true
       const originalFetch = window.fetch.bind(window)
+      const currentToken = () =>
+        window.__turnstileToken ||
+        document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value ||
+        ''
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+        let isAuthAttempt = false
         try {
           const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-          if (
-            /\/api\/users\/(login|forgot-password)(\?|$)/.test(url) &&
-            init?.body &&
-            typeof init.body === 'string'
-          ) {
-            const parsed = JSON.parse(init.body) as Record<string, unknown>
-            parsed.turnstileToken = window.__turnstileToken || ''
-            init = { ...init, body: JSON.stringify(parsed) }
+          isAuthAttempt = /\/api\/users\/(login|forgot-password)(\?|$)/.test(url)
+          if (isAuthAttempt) {
+            const headers = new Headers(init?.headers)
+            headers.set('x-turnstile-token', currentToken())
+            init = { ...init, headers }
+          }
+          if (isAuthAttempt && init?.body) {
+            if (typeof init.body === 'string') {
+              const parsed = JSON.parse(init.body) as Record<string, unknown>
+              parsed.turnstileToken = currentToken()
+              init = { ...init, body: JSON.stringify(parsed) }
+            } else if (init.body instanceof FormData) {
+              const raw = init.body.get('_payload')
+              const parsed = (typeof raw === 'string' ? JSON.parse(raw) : {}) as Record<
+                string,
+                unknown
+              >
+              parsed.turnstileToken = currentToken()
+              init.body.set('_payload', JSON.stringify(parsed))
+            }
           }
         } catch {
           // never block the auth request on captcha plumbing errors client-side;
           // the server fails closed when keys are configured.
         }
         const res = await originalFetch(input, init)
-        // Turnstile tokens are single-use: reset after every auth attempt.
-        try {
-          window.__turnstileToken = ''
-          window.turnstile?.reset()
-        } catch {}
+        // Turnstile tokens are single-use: reset after auth attempts only
+        // (resetting on every fetch would wipe a solved captcha).
+        if (isAuthAttempt) {
+          try {
+            window.__turnstileToken = ''
+            window.turnstile?.reset()
+          } catch {}
+        }
         return res
       }
     }

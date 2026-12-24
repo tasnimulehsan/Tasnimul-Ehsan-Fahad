@@ -45,13 +45,21 @@ export const turnstileBeforeOperation = async (args: {
   }
   if (args.operation === 'login') {
     const data = (args.args?.data ?? {}) as Record<string, unknown>
-    const req = args.args?.req as { headers?: Headers } | undefined
+    const req = args.args?.req as
+      | { data?: Record<string, unknown>; headers?: Headers }
+      | undefined
     const ip =
       req?.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
       req?.headers?.get?.('cf-connecting-ip') ||
       null
-    await verifyTurnstileToken(data.turnstileToken, ip)
+    // Payload's login endpoint strips operation data to email/password/
+    // username, so the token must be read from the raw request data
+    // (req.data, parsed from the FormData `_payload`) or the header.
+    const token =
+      req?.data?.turnstileToken ?? data.turnstileToken ?? req?.headers?.get?.('x-turnstile-token')
+    await verifyTurnstileToken(token, ip)
     delete data.turnstileToken
+    if (req?.data) delete req.data.turnstileToken
   }
   return args.args
 }

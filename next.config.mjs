@@ -14,6 +14,9 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: 'media.tefahad.com' }],
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

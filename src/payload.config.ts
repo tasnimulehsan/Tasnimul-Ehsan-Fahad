@@ -6,6 +6,7 @@ import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import sharp from 'sharp'
 import { payloadTotp } from 'payload-totp'
+import { s3Storage } from '@payloadcms/storage-s3'
 
 import {
   Users,
@@ -50,6 +51,33 @@ export default buildConfig({
     },
   },
   plugins: [
+    // Cloudflare R2 media storage (S3-compatible). Active only when all R2_*
+    // env vars are set in Vercel; otherwise uploads stay on local disk (dev).
+    // alwaysInsertFields keeps the DB schema identical in every environment.
+    s3Storage({
+      enabled: Boolean(
+        process.env.R2_BUCKET &&
+          process.env.R2_ACCESS_KEY_ID &&
+          process.env.R2_SECRET_ACCESS_KEY &&
+          process.env.R2_ENDPOINT,
+      ),
+      alwaysInsertFields: true,
+      collections: {
+        media: {
+          generateFileURL: ({ filename, prefix }) =>
+            `${(process.env.R2_PUBLIC_URL || 'https://media.tefahad.com').replace(/\/$/, '')}/${prefix ? `${prefix}/` : ''}${filename}`,
+        },
+      },
+      bucket: process.env.R2_BUCKET || 'tefahad-media',
+      config: {
+        endpoint: process.env.R2_ENDPOINT,
+        region: 'auto',
+        credentials: {
+          accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
+        },
+      },
+    }),
     // TOTP 2FA. forceSetup stays off so the owner enrolls voluntarily from
     // Account settings and can never be locked out before enrollment.
     // Must remain the last plugin (it wraps collection/global access).

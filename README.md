@@ -34,7 +34,7 @@ See `.env.example`. Summary:
 | `PAYLOAD_SECRET` | Signs admin auth tokens. Long random string, keep secret. |
 | `DATABASE_URI` | Neon Postgres connection string (production). Unset = SQLite. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for SEO/sitemap, e.g. `https://tefahad.com`. |
-| `R2_*` | Cloudflare R2 media storage (production). Local dev stores uploads on disk. Not wired yet — add `@payloadcms/storage-s3` with the R2 endpoint when deploying. |
+| `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_PUBLIC_URL` | Wired via `@payloadcms/storage-s3`: when all R2_* (except public URL, defaults to https://media.tefahad.com) are set, Media uploads go to Cloudflare R2 bucket `tefahad-media`, served at media.tefahad.com. Endpoint: `https://<account-id>.r2.cloudflarestorage.com`. Without them, uploads stay on local disk (dev only). Create the S3 token in Cloudflare dashboard → R2 → Manage R2 API Tokens (Object Read & Write, bucket tefahad-media); Access Key ID + Secret go into Vercel env (sensitive), never into code/chat. |
 | `RESEND_API_KEY`, `CONTACT_NOTIFY_EMAIL` | Wired: new contact submissions email CONTACT_NOTIFY_EMAIL (default tasnimul.ef@gmail.com) from hello@tefahad.com via Resend, reply-to the sender, fail-soft. Set RESEND_API_KEY (sending-only, domain-restricted) in Vercel. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile anti-spam for the contact form. Not wired yet. |
 

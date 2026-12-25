@@ -18,7 +18,7 @@ export default async function AboutPage() {
   ])
   const resumeUrl = settings?.resume?.url
   return (
-    <section className="py-16">
+    <section className="sr py-16">
       <p className="chip">👋 {settings.location || 'Bangladesh'} → World</p>
       <h1 className="mt-6 text-5xl sm:text-7xl font-black tracking-tight leading-[0.95]">
         Tasnimul Ehsan
@@ -54,7 +54,7 @@ export default async function AboutPage() {
         <SectionHeading eyebrow="Toolbox" title="Skills." />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {skills.docs.map((s: any) => (
-            <div key={s.id} className="glass card-hover p-6">
+            <div key={s.id} className="glass spot sr p-6">
               <div className="flex justify-between items-baseline">
                 <h3 className="font-extrabold text-lg">{s.name}</h3>
                 <span className="text-xs muted">{s.category}</span>

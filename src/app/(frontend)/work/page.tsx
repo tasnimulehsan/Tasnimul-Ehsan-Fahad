@@ -15,7 +15,7 @@ export default async function WorkPage() {
   })
   const experiments: any = await payload.find({ collection: 'experiments', limit: 20 })
   return (
-    <section className="py-16">
+    <section className="sr py-16">
       <SectionHeading eyebrow="Selected work" title="Things I made." />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {projects.docs.map((p: any, i: number) => (
@@ -29,7 +29,7 @@ export default async function WorkPage() {
           </div>
           <div className="grid gap-6 md:grid-cols-2">
             {experiments.docs.map((e: any) => (
-              <div key={e.id} className="glass card-hover p-7">
+              <div key={e.id} className="glass spot sr p-7">
                 <span className="chip capitalize">{e.status}</span>
                 <h3 className="mt-4 text-xl font-extrabold">{e.title}</h3>
                 <p className="muted mt-2 leading-relaxed">{e.description}</p>

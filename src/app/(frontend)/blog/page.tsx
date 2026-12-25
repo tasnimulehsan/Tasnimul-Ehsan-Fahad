@@ -17,7 +17,7 @@ export default async function BlogPage() {
     limit: 50,
   })
   return (
-    <section className="py-16">
+    <section className="sr py-16">
       <SectionHeading eyebrow="Blog / Lab notes" title="Always learning." />
       <p className="muted -mt-4 mb-10 text-lg">Notes in English and Bangla (বাংলা) — building, learning, documenting the useful bits.</p>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

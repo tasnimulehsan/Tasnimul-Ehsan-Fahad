@@ -5,7 +5,7 @@ const categoryLabel: Record<string, string> = { ai: 'AI / Automation', web: 'Web
 
 export function ProjectCard({ project, index = 0 }: { project: any; index?: number }) {
   return (
-    <Link href={`/work/${project.slug}`} className="glass card-hover block p-6 sm:p-8 group">
+    <Link href={`/work/${project.slug}`} className="glass spot sr block p-6 sm:p-8 group">
       <div className="flex items-start justify-between">
         <span className="text-4xl float-slow" aria-hidden>
           {categoryEmoji[project.category] || '✨'}
@@ -31,7 +31,7 @@ export function ProjectCard({ project, index = 0 }: { project: any; index?: numb
 
 export function PostCard({ post }: { post: any }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="glass card-hover block p-6 group">
+    <Link href={`/blog/${post.slug}`} className="glass spot sr block p-6 group">
       <div className="flex items-center gap-3 text-xs">
         <span className="chip">{post.locale === 'bn' ? '🇧🇩 বাংলা' : '🌍 English'}</span>
         {post.publishedAt && (
@@ -53,8 +53,8 @@ export function PostCard({ post }: { post: any }) {
 
 export function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
-    <div className="mb-10">
-      <p className="text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">{eyebrow}</p>
+    <div className="mb-10 sr">
+      <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">{eyebrow}</p>
       <h2 className="mt-3 text-3xl sm:text-5xl font-black tracking-tight">{title}</h2>
     </div>
   )

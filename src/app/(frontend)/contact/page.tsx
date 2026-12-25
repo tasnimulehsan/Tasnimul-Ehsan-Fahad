@@ -12,7 +12,7 @@ export default async function ContactPage() {
   const payload = await payloadClient()
   const settings: any = await payload.findGlobal({ slug: 'site-settings' }).catch(() => ({}))
   return (
-    <section className="py-16 grid gap-10 md:grid-cols-2 items-start">
+    <section className="sr py-16 grid gap-10 md:grid-cols-2 items-start">
       <div>
         <p className="chip">✉️ Say hello</p>
         <h1 className="mt-6 text-5xl sm:text-6xl font-black leading-[0.95]">

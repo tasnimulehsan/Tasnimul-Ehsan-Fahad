@@ -13,11 +13,11 @@ export default async function ServicesPage() {
   const payload = await payloadClient()
   const services: any = await payload.find({ collection: 'services', sort: 'order', limit: 20 })
   return (
-    <section className="py-16">
+    <section className="sr py-16">
       <SectionHeading eyebrow="Services" title="What I can build for you." />
       <div className="grid gap-6 md:grid-cols-3">
         {services.docs.map((s: any) => (
-          <div key={s.id} className="glass card-hover p-8 flex flex-col">
+          <div key={s.id} className="glass spot sr p-8 flex flex-col">
             <span className="text-5xl" aria-hidden>
               {s.icon || '✨'}
             </span>

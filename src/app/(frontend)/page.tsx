@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { payloadClient } from '@/lib/payload'
 import { PostCard, ProjectCard, SectionHeading } from '@/components/cards'
 import { ContactForm } from '@/components/ui'
+import { WordCycle } from '@/components/fx'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,22 +27,24 @@ export default async function HomePage() {
       <section className="pt-20 pb-16 sm:pt-28 text-center relative">
         <p className="reveal chip mx-auto">{home.heroEyebrow || 'Tasnimul Ehsan Fahad · Bangladesh'}</p>
         <h1 className="reveal reveal-1 mt-6 text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-[0.95]">
-          I build things
+          <span className="hero-word" style={{ animationDelay: '.05s' }}>I</span>{' '}
+          <span className="hero-word" style={{ animationDelay: '.14s' }}>build</span>{' '}
+          <span className="hero-word" style={{ animationDelay: '.23s' }}>things</span>
           <br />
-          <span className="gradient-text">worth exploring.</span>
+          <WordCycle words={['worth exploring.', 'with AI ✦', 'for the web.', 'from Bangladesh.']} />
         </h1>
         <p className="reveal reveal-2 muted mt-6 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed">
           {home.heroSubheading || 'Tech, experiments, design, and the occasional rabbit hole. Curious by default.'}
         </p>
         <div className="reveal reveal-3 mt-9 flex flex-wrap justify-center gap-4">
-          <Link href={home.ctaHref || '/work'} className="btn-primary">
+          <Link href={home.ctaHref || '/work'} className="btn-primary magnetic">
             {home.ctaLabel || 'Explore my work'} ↓
           </Link>
-          <Link href="/contact" className="btn-ghost">
+          <Link href="/contact" className="btn-ghost magnetic">
             Got an idea? Let’s make it
           </Link>
         </div>
-        <div className="mt-14 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_15%,black_85%,transparent)]">
+        <div className="marquee-wrap mt-14 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_15%,black_85%,transparent)]">
           <div className="marquee py-2">
             {marquee.map((s: string, i: number) => (
               <span key={i} className="font-black text-xl sm:text-2xl whitespace-nowrap opacity-70">
@@ -52,9 +55,23 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="sr grid grid-cols-2 md:grid-cols-4 gap-4 pb-4" aria-label="Highlights">
+        {[
+          { n: projects.docs.length, label: 'Projects shipped' },
+          { n: skills.docs.length, label: 'Core skills' },
+          { n: posts.docs.length, label: 'Lab notes' },
+          { n: services.docs.length, label: 'Services offered' },
+        ].map((st) => (
+          <div key={st.label} className="glass spot p-5 text-center">
+            <p className="stat-num text-4xl font-black gold-text"><span data-count={st.n}>0</span>+</p>
+            <p className="muted text-sm mt-1 font-semibold">{st.label}</p>
+          </div>
+        ))}
+      </section>
+
       {/* ABOUT STRIP */}
-      <section className="py-14 grid gap-8 md:grid-cols-[1fr_2fr] items-start">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">01 / About</p>
+      <section className="sr py-14 grid gap-8 md:grid-cols-[1fr_2fr] items-start">
+        <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">01 / About</p>
         <div>
           <h2 className="text-3xl sm:text-4xl font-black leading-tight">
             I like finding the “oh, I didn’t know that” hiding inside technology.
@@ -96,7 +113,7 @@ export default async function HomePage() {
           <SectionHeading eyebrow="03 / Services" title="What I can build for you." />
           <div className="grid gap-6 md:grid-cols-3">
             {services.docs.map((s: any) => (
-              <div key={s.id} className="glass card-hover p-7">
+              <div key={s.id} className="glass spot sr p-7">
                 <span className="text-4xl" aria-hidden>
                   {s.icon || '✨'}
                 </span>
@@ -137,7 +154,7 @@ export default async function HomePage() {
           <SectionHeading eyebrow="05 / Kind words" title="People say." />
           <div className="grid gap-6 md:grid-cols-2">
             {testimonials.docs.map((t: any) => (
-              <figure key={t.id} className="glass card-hover p-7">
+              <figure key={t.id} className="glass spot sr p-7">
                 <div className="gradient-text font-black">{'★'.repeat(t.rating || 5)}</div>
                 <blockquote className="mt-3 text-lg leading-relaxed">“{t.quote}”</blockquote>
                 <figcaption className="mt-4 text-sm">
@@ -151,9 +168,9 @@ export default async function HomePage() {
       )}
 
       {/* CONTACT */}
-      <section className="py-14 grid gap-10 md:grid-cols-2 items-start">
+      <section className="sr py-14 grid gap-10 md:grid-cols-2 items-start">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">06 / Say hello</p>
+          <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">06 / Say hello</p>
           <h2 className="mt-3 text-4xl sm:text-5xl font-black leading-tight">
             Got an idea?
             <br />

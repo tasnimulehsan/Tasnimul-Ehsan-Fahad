@@ -4,6 +4,7 @@ import React from 'react'
 
 import { payloadClient, siteUrl } from '@/lib/payload'
 import { ThemeToggle } from '@/components/ui'
+import { Fx } from '@/components/fx'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -55,21 +56,22 @@ export default async function FrontendLayout({ children }: { children: React.Rea
       <body>
         <div className="aurora" aria-hidden />
         <div className="grain" aria-hidden />
-        <header className="sticky top-0 z-50 backdrop-blur-xl" style={{ borderBottom: '1px solid var(--border)' }}>
-          <div className="mx-auto max-w-6xl px-5 py-4 flex items-center justify-between gap-4">
+        <Fx />
+        <header className="site-header sticky top-0 z-50 backdrop-blur-xl" style={{ borderBottom: '1px solid var(--border)' }}>
+          <div className="header-inner mx-auto max-w-6xl px-5 py-4 flex items-center justify-between gap-4">
             <Link href="/" className="font-black text-lg tracking-tight">
               tefahad<span className="gradient-text">.com</span>
             </Link>
             <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
               {navItems.map((item: any) => (
-                <Link key={item.href} href={item.href} className="hover:text-pink-400 transition-colors">
+                <Link key={item.href} href={item.href} className="nav-link hover:text-pink-400 transition-colors">
                   {item.label}
                 </Link>
               ))}
             </nav>
             <div className="flex items-center gap-3">
               <ThemeToggle />
-              <Link href="/contact" className="btn-primary !py-2 !px-4 text-sm hidden sm:inline-flex">
+              <Link href="/contact" className="btn-primary magnetic !py-2 !px-4 text-sm hidden sm:inline-flex">
                 Say hello
               </Link>
             </div>
@@ -113,6 +115,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
               </a>
             </div>
           </div>
+          <div className="footer-wordmark px-2 pt-4" aria-hidden>FAHAD</div>
           <p className="text-center text-xs muted pb-8">© {new Date().getFullYear()} Tasnimul Ehsan Fahad · Built with Next.js + Payload CMS</p>
         </footer>
       </body>

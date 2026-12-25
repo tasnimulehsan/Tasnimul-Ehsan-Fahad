@@ -5,6 +5,7 @@ import { PostCard, ProjectCard, SectionHeading } from '@/components/cards'
 import { ContactForm } from '@/components/ui'
 import { WordCycle } from '@/components/fx'
 import { PhotographySlideshow } from '@/components/slideshow'
+import { HangingIdCard, LensReveal } from '@/components/effects'
 import { PHOTOS } from '@/lib/photography'
 import Image from 'next/image'
 
@@ -110,9 +111,14 @@ export default async function HomePage() {
       </section>
 
       {/* ABOUT STRIP */}
-      <section id="about" className="sr py-14 grid gap-8 md:grid-cols-[1fr_2fr] items-start scroll-mt-28">
-        <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">01 / About</p>
-        <div>
+      <section id="about" className="py-14 grid gap-10 lg:grid-cols-[21rem_1fr] items-start scroll-mt-28">
+        <div className="sr">
+          <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">01 / About</p>
+          <div className="mt-4">
+            <HangingIdCard />
+          </div>
+        </div>
+        <div className="sr lg:pt-16">
           <h2 className="text-3xl sm:text-4xl font-black leading-tight">
             I like finding the “oh, I didn’t know that” hiding inside technology.
           </h2>
@@ -194,6 +200,9 @@ export default async function HomePage() {
         <p className="muted -mt-4 mb-8 max-w-2xl text-lg leading-relaxed">
           Nature from Khulna to the Sundarbans — shot by me, also on 500px and Shutterstock.
         </p>
+        <div className="sr mb-8">
+          <LensReveal />
+        </div>
         <div className="sr">
           <PhotographySlideshow />
         </div>

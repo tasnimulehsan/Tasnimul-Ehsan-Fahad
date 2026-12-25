@@ -5,6 +5,7 @@ import React from 'react'
 import { payloadClient, siteUrl } from '@/lib/payload'
 import { ThemeToggle } from '@/components/ui'
 import { Fx } from '@/components/fx'
+import { GooCollab } from '@/components/effects'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -129,8 +130,16 @@ export default async function FrontendLayout({ children }: { children: React.Rea
             </div>
           </div>
           <div className="footer-wordmark px-2 pt-4" aria-hidden>FAHAD</div>
-          <p className="text-center text-xs muted pb-8">© {new Date().getFullYear()} Tasnimul Ehsan Fahad · Built with Next.js + Payload CMS</p>
+          <p className="text-center text-xs muted pb-2">© {new Date().getFullYear()} Tasnimul Ehsan Fahad · Built with Next.js + Payload CMS</p>
+          <p className="text-center text-[0.65rem] muted pb-8 opacity-70">
+            Interactive effects inspired by{' '}
+            <a href="https://github.com/zzfahh/portfolio-effects" target="_blank" rel="noreferrer" className="underline">
+              zzfahh/portfolio-effects
+            </a>{' '}
+            (MIT)
+          </p>
         </footer>
+        <GooCollab />
       </body>
     </html>
   )

@@ -66,32 +66,36 @@ export default async function FrontendLayout({ children }: { children: React.Rea
         <div className="aurora" aria-hidden />
         <div className="grain" aria-hidden />
         <Fx />
-        <header className="site-header sticky top-0 z-50 backdrop-blur-xl" style={{ borderBottom: '1px solid var(--border)' }}>
-          <div className="header-inner mx-auto max-w-6xl px-5 py-4 flex items-center justify-between gap-4">
-            <Link href="/" className="font-black text-lg tracking-tight">
-              tefahad<span className="gradient-text">.com</span>
-            </Link>
-            <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
+        <header className="site-header sticky top-3 z-50 px-3 sm:px-5">
+          <div className="header-pill mx-auto max-w-6xl">
+            <div className="header-inner flex items-center justify-between gap-3 px-4 sm:px-5 py-3">
+              <Link href="/" className="logo-lockup" aria-label="Tasnimul Ehsan Fahad — home">
+                <span className="logo-mark" aria-hidden>FΛHΛD</span>
+                <span className="logo-sub">tefahad<span className="gold-text">.com</span></span>
+              </Link>
+              <nav className="nav-pill hidden lg:flex items-center" aria-label="Primary">
+                {navItems.map((item: any) => (
+                  <Link key={item.href} href={item.href} className="nav-pill-link">
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="flex items-center gap-2 sm:gap-3">
+                <span className="avail-dot hidden xl:inline-flex"><span className="avail-pulse" /> Open to projects</span>
+                <ThemeToggle />
+                <Link href="/contact" className="btn-primary magnetic header-cta">
+                  Say hello <span aria-hidden>↗</span>
+                </Link>
+              </div>
+            </div>
+            <nav className="lg:hidden flex gap-1 px-3 pb-3 overflow-x-auto nav-scroll" aria-label="Primary mobile">
               {navItems.map((item: any) => (
-                <Link key={item.href} href={item.href} className="nav-link hover:text-pink-400 transition-colors">
+                <Link key={item.href} href={item.href} className="nav-pill-link shrink-0">
                   {item.label}
                 </Link>
               ))}
             </nav>
-            <div className="flex items-center gap-3">
-              <ThemeToggle />
-              <Link href="/contact" className="btn-primary magnetic !py-2 !px-4 text-sm hidden sm:inline-flex">
-                Say hello
-              </Link>
-            </div>
           </div>
-          <nav className="md:hidden flex gap-5 px-5 pb-3 text-sm font-semibold overflow-x-auto">
-            {navItems.map((item: any) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
         </header>
 
         <main className="mx-auto max-w-6xl px-5">{children}</main>

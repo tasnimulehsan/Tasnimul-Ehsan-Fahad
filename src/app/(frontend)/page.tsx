@@ -5,6 +5,8 @@ import { PostCard, ProjectCard, SectionHeading } from '@/components/cards'
 import { ContactForm } from '@/components/ui'
 import { WordCycle } from '@/components/fx'
 import { PhotographySlideshow } from '@/components/slideshow'
+import { PHOTOS } from '@/lib/photography'
+import Image from 'next/image'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,34 +26,71 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="pt-20 pb-16 sm:pt-28 text-center relative">
-        <p className="reveal chip mx-auto">{home.heroEyebrow || 'Tasnimul Ehsan Fahad · Bangladesh'}</p>
-        <h1 className="reveal reveal-1 mt-6 text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-[0.95]">
-          <span className="hero-word" style={{ animationDelay: '.05s' }}>I</span>{' '}
-          <span className="hero-word" style={{ animationDelay: '.14s' }}>build</span>{' '}
-          <span className="hero-word" style={{ animationDelay: '.23s' }}>things</span>
-          <br />
-          <WordCycle words={['worth exploring.', 'with AI ✦', 'for the web.', 'from Bangladesh.']} />
-        </h1>
-        <p className="reveal reveal-2 muted mt-6 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed">
-          {home.heroSubheading || 'Tech, experiments, design, and the occasional rabbit hole. Curious by default.'}
-        </p>
-        <div className="reveal reveal-3 mt-9 flex flex-wrap justify-center gap-4">
-          <Link href={home.ctaHref || '/work'} className="btn-primary magnetic">
-            {home.ctaLabel || 'Explore my work'} ↓
-          </Link>
-          <Link href="/contact" className="btn-ghost magnetic">
-            Got an idea? Let’s make it
-          </Link>
+      {/* HERO — Section 1 radical redesign: award editorial */}
+      <section className="hero">
+        <div className="hero-bg-word" aria-hidden>FAHAD</div>
+        <div className="hero-orb hero-orb-a" aria-hidden />
+        <div className="hero-orb hero-orb-b" aria-hidden />
+        <p className="hero-side hero-side-l" aria-hidden>Khulna, Bangladesh — 22.84° N, 89.54° E</p>
+        <p className="hero-side hero-side-r" aria-hidden>AI × Web × Photography</p>
+
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <p className="hero-avail reveal"><span className="avail-pulse" /> Available for projects &amp; collaborations</p>
+            <h1 className="hero-name" aria-label="Tasnimul Ehsan Fahad">
+              <span className="hero-line hero-line-outline reveal">TASNIMUL</span>
+              <span className="hero-line reveal reveal-1">EHSAN<span className="hero-asterisk" aria-hidden>✦</span></span>
+              <span className="hero-line hero-line-gold reveal reveal-2">FAHAD</span>
+            </h1>
+            <p className="hero-tag reveal reveal-2">
+              I build things <WordCycle words={['worth exploring.', 'with AI ✦', 'for the web.', 'from Bangladesh.']} />
+            </p>
+            <p className="hero-sub reveal reveal-3">
+              {home.heroSubheading || 'Tech, experiments, design, and the occasional rabbit hole. Curious by default.'}
+            </p>
+            <div className="hero-ctas reveal reveal-3">
+              <Link href={home.ctaHref || '/work'} className="btn-primary magnetic hero-cta-main">
+                {home.ctaLabel || 'Explore my work'} <span aria-hidden>↓</span>
+              </Link>
+              <Link href="/contact" className="btn-ghost magnetic">
+                Got an idea? Let’s make it ↗
+              </Link>
+            </div>
+          </div>
+
+          <div className="hero-collage reveal reveal-2" aria-label="Photography by Tasnimul Ehsan Fahad">
+            <figure className="hero-photo hero-photo-main">
+              <Image src={PHOTOS[0].src} alt={PHOTOS[0].title} fill sizes="(max-width:900px) 70vw, 34vw" className="hero-photo-img" priority />
+              <figcaption>{PHOTOS[0].title} · Khulna</figcaption>
+            </figure>
+            <figure className="hero-photo hero-photo-tall">
+              <Image src={PHOTOS[1].src} alt={PHOTOS[1].title} fill sizes="(max-width:900px) 42vw, 18vw" className="hero-photo-img" />
+            </figure>
+            <figure className="hero-photo hero-photo-wide">
+              <Image src={PHOTOS[2].src} alt={PHOTOS[2].title} fill sizes="(max-width:900px) 55vw, 24vw" className="hero-photo-img" />
+              <figcaption>Sundarbans</figcaption>
+            </figure>
+            <div className="hero-badge" aria-hidden>
+              <svg viewBox="0 0 120 120" className="hero-badge-svg">
+                <defs><path id="badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
+                <text><textPath href="#badge-circle">AI · WEB · PHOTOGRAPHY · BANGLADESH · </textPath></text>
+              </svg>
+              <span className="hero-badge-core">✦</span>
+            </div>
+            <p className="hero-photo-note">Shot by me — 500px / Shutterstock ↗</p>
+          </div>
         </div>
-        <div className="marquee-wrap mt-14 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_15%,black_85%,transparent)]">
-          <div className="marquee py-2">
-            {marquee.map((s: string, i: number) => (
-              <span key={i} className="font-black text-xl sm:text-2xl whitespace-nowrap opacity-70">
-                {s} <span className="gradient-text">✦</span>
-              </span>
-            ))}
+
+        <div className="hero-foot">
+          <a href="#about" className="hero-scroll"><span className="hero-scroll-line" aria-hidden /> Scroll to explore</a>
+          <div className="marquee-wrap overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+            <div className="marquee py-1">
+              {marquee.map((s: string, i: number) => (
+                <span key={i} className="hero-marquee-item">
+                  {s} <span className="gold-text">✦</span>
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -71,7 +110,7 @@ export default async function HomePage() {
       </section>
 
       {/* ABOUT STRIP */}
-      <section className="sr py-14 grid gap-8 md:grid-cols-[1fr_2fr] items-start">
+      <section id="about" className="sr py-14 grid gap-8 md:grid-cols-[1fr_2fr] items-start scroll-mt-28">
         <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">01 / About</p>
         <div>
           <h2 className="text-3xl sm:text-4xl font-black leading-tight">

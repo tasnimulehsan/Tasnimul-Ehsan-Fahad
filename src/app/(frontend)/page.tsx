@@ -4,6 +4,7 @@ import { payloadClient } from '@/lib/payload'
 import { PostCard, ProjectCard, SectionHeading } from '@/components/cards'
 import { ContactForm } from '@/components/ui'
 import { WordCycle } from '@/components/fx'
+import { PhotographySlideshow } from '@/components/slideshow'
 
 export const dynamic = 'force-dynamic'
 
@@ -148,10 +149,21 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* PHOTOGRAPHY */}
+      <section className="py-14">
+        <SectionHeading eyebrow="05 / Photography" title="Through my lens." />
+        <p className="muted -mt-4 mb-8 max-w-2xl text-lg leading-relaxed">
+          Nature from Khulna to the Sundarbans — shot by me, also on 500px and Shutterstock.
+        </p>
+        <div className="sr">
+          <PhotographySlideshow />
+        </div>
+      </section>
+
       {/* TESTIMONIALS */}
       {home.showTestimonials !== false && testimonials.docs.length > 0 && (
         <section className="py-14">
-          <SectionHeading eyebrow="05 / Kind words" title="People say." />
+          <SectionHeading eyebrow="06 / Kind words" title="People say." />
           <div className="grid gap-6 md:grid-cols-2">
             {testimonials.docs.map((t: any) => (
               <figure key={t.id} className="glass spot sr p-7">
@@ -170,7 +182,7 @@ export default async function HomePage() {
       {/* CONTACT */}
       <section className="sr py-14 grid gap-10 md:grid-cols-2 items-start">
         <div>
-          <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">06 / Say hello</p>
+          <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">07 / Say hello</p>
           <h2 className="mt-3 text-4xl sm:text-5xl font-black leading-tight">
             Got an idea?
             <br />

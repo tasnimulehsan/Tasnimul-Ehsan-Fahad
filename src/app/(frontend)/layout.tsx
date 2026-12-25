@@ -45,6 +45,15 @@ export default async function FrontendLayout({ children }: { children: React.Rea
     if (nav?.items?.length) navItems = nav.items
     const settings: any = await payload.findGlobal({ slug: 'site-settings' })
     socials = settings?.socials || []
+    // Photography profiles (code fallback until added in admin Site Settings)
+    for (const extra of [
+      { platform: '500px', url: 'https://500px.com/p/tasnimulehsan' },
+      { platform: 'Shutterstock', url: 'https://www.shutterstock.com/g/tasnimulehsan' },
+    ]) {
+      if (!socials.some((s: any) => s.platform?.toLowerCase() === extra.platform.toLowerCase())) {
+        socials = [...socials, extra]
+      }
+    }
     email = settings?.email || email
   } catch {}
 

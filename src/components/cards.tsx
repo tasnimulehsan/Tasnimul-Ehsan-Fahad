@@ -1,61 +1,30 @@
 import Link from 'next/link'
-
-const categoryEmoji: Record<string, string> = { ai: '🤖', web: '🌐', learn: '🧪' }
-const categoryLabel: Record<string, string> = { ai: 'AI / Automation', web: 'Web / Creative', learn: 'Code / Learn' }
-
-export function ProjectCard({ project, index = 0 }: { project: any; index?: number }) {
-  return (
-    <Link href={`/work/${project.slug}`} className="glass spot sr block p-6 sm:p-8 group">
-      <div className="flex items-start justify-between">
-        <span className="text-4xl float-slow" aria-hidden>
-          {categoryEmoji[project.category] || '✨'}
-        </span>
-        <span className="text-xs font-mono muted">0{index + 1}</span>
-      </div>
-      <p className="mt-5 text-xs font-bold uppercase tracking-widest gradient-text w-fit">
-        {categoryLabel[project.category] || 'Project'}
-      </p>
-      <h3 className="mt-2 text-2xl font-extrabold group-hover:text-pink-400 transition-colors">{project.title}</h3>
-      <p className="muted mt-2 leading-relaxed">{project.summary}</p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        {(project.tags || []).map((t: any) => (
-          <span key={t.tag} className="chip">
-            {t.tag}
-          </span>
-        ))}
-      </div>
-      <span className="mt-6 inline-block font-bold text-sm">View case study →</span>
-    </Link>
-  )
-}
-
-export function PostCard({ post }: { post: any }) {
-  return (
-    <Link href={`/blog/${post.slug}`} className="glass spot sr block p-6 group">
-      <div className="flex items-center gap-3 text-xs">
-        <span className="chip">{post.locale === 'bn' ? '🇧🇩 বাংলা' : '🌍 English'}</span>
-        {post.publishedAt && (
-          <time className="muted">
-            {new Date(post.publishedAt).toLocaleDateString(post.locale === 'bn' ? 'bn-BD' : 'en-GB', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            })}
-          </time>
-        )}
-      </div>
-      <h3 className="mt-4 text-xl font-extrabold group-hover:text-pink-400 transition-colors">{post.title}</h3>
-      <p className="muted mt-2 leading-relaxed">{post.excerpt}</p>
-      <span className="mt-4 inline-block font-bold text-sm">Read →</span>
-    </Link>
-  )
-}
-
+// Minimal functional cards — inner pages get their redesign in their own section turn.
 export function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
-    <div className="mb-10 sr">
-      <p className="section-label text-xs font-bold uppercase tracking-[0.3em] gradient-text w-fit">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl sm:text-5xl font-black tracking-tight">{title}</h2>
+    <div style={{ marginBottom: '2.5rem' }}>
+      <p style={{ color: 'var(--gold)', fontSize: '.78rem', fontWeight: 700, letterSpacing: '.3em', textTransform: 'uppercase', margin: 0 }}>{eyebrow}</p>
+      <h2 style={{ margin: '.6rem 0 0', fontSize: 'var(--step-3)', lineHeight: 1.05, fontWeight: 900 }}>{title}</h2>
     </div>
+  )
+}
+export function ProjectCard({ project, index = 0 }: { project: any; index?: number }) {
+  return (
+    <Link href={`/work/${project.slug}`} className="glass" style={{ display: 'block', padding: '1.8rem' }}>
+      <p className="muted" style={{ margin: 0, fontSize: '.8rem', letterSpacing: '.2em' }}>0{index + 1} · {project.category || 'Project'}</p>
+      <h3 style={{ margin: '.7rem 0 0', fontSize: '1.5rem', fontWeight: 800 }}>{project.title}</h3>
+      <p className="muted" style={{ marginTop: '.6rem' }}>{project.summary}</p>
+      <span style={{ fontWeight: 700, fontSize: '.9rem' }}>View case study →</span>
+    </Link>
+  )
+}
+export function PostCard({ post }: { post: any }) {
+  return (
+    <Link href={`/blog/${post.slug}`} className="glass" style={{ display: 'block', padding: '1.6rem' }}>
+      <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>{post.locale === 'bn' ? 'বাংলা' : 'English'}{post.publishedAt ? ` · ${new Date(post.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</p>
+      <h3 style={{ margin: '.7rem 0 0', fontSize: '1.3rem', fontWeight: 800 }}>{post.title}</h3>
+      <p className="muted" style={{ marginTop: '.6rem' }}>{post.excerpt}</p>
+      <span style={{ fontWeight: 700, fontSize: '.9rem' }}>Read →</span>
+    </Link>
   )
 }

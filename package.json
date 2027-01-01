@@ -20,7 +20,7 @@
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.0",
     "tsx": "^4.20.0",
-    "typescript": "^5.9.0"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=20.18.1"
